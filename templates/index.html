@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dubai Prime Estates | Luxury Houses &amp; Villas</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="{{ url_for('index') }}" class="brand">
+                <span class="brand-mark">DPE</span>
+                <span>Dubai Prime Estates</span>
+            </a>
+            <span class="header-tagline">Curated Luxury Residences in Dubai</span>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h1>Discover Dubai's Finest Homes</h1>
+            <p>Explore beachfront villas, golf course mansions, and skyline residences with dedicated RERA-certified advisors.</p>
+
+            <form class="filter-bar" method="get" action="{{ url_for('index') }}">
+                <div class="filter-group">
+                    <label for="community">Community</label>
+                    <select id="community" name="community">
+                        <option value="">All Communities</option>
+                        {% for c in communities %}
+                        <option value="{{ c }}" {% if selected_community == c %}selected{% endif %}>{{ c }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="type">Property Type</label>
+                    <select id="type" name="type">
+                        <option value="">All Types</option>
+                        {% for t in property_types %}
+                        <option value="{{ t }}" {% if selected_type == t %}selected{% endif %}>{{ t }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="max_price">Max Price (AED)</label>
+                    <select id="max_price" name="max_price">
+                        <option value="">Any Price</option>
+                        <option value="15000000" {% if selected_max_price == '15000000' %}selected{% endif %}>Up to AED 15M</option>
+                        <option value="25000000" {% if selected_max_price == '25000000' %}selected{% endif %}>Up to AED 25M</option>
+                        <option value="50000000" {% if selected_max_price == '50000000' %}selected{% endif %}>Up to AED 50M</option>
+                    </select>
+                </div>
+
+                <div class="filter-actions">
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                    <a href="{{ url_for('index') }}" class="btn btn-secondary">Reset</a>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <main class="container listings-section">
+        <div class="listings-header">
+            <h2>Featured Properties</h2>
+            <span class="results-count">{{ properties|length }} {{ 'residence' if properties|length == 1 else 'residences' }} available</span>
+        </div>
+
+        {% if properties %}
+        <div class="property-grid">
+            {% for prop in properties %}
+            <article class="property-card">
+                <a href="{{ url_for('property_detail', property_id=prop.id) }}" class="card-image-link">
+                    <img src="{{ url_for('static', filename=prop.image) }}" alt="{{ prop.title }}" class="card-image">
+                    <span class="badge">{{ prop.property_type }}</span>
+                </a>
+                <div class="card-body">
+                    <div class="price">{{ prop.price_formatted }}</div>
+                    <h3 class="card-title">
+                        <a href="{{ url_for('property_detail', property_id=prop.id) }}">{{ prop.title }}</a>
+                    </h3>
+                    <p class="location">{{ prop.location }}</p>
+
+                    <div class="specs">
+                        <span>{{ prop.bedrooms }} Beds</span>
+                        <span>{{ prop.bathrooms }} Baths</span>
+                        <span>{{ "{:,}".format(prop.area_sqft) }} sq.ft</span>
+                    </div>
+
+                    <div class="agent-mini">
+                        <div class="agent-avatar">{{ prop.agent.name[0] }}</div>
+                        <div class="agent-mini-info">
+                            <div class="agent-name">{{ prop.agent.name }}</div>
+                            <div class="agent-phone">{{ prop.agent.phone }}</div>
+                        </div>
+                        <a href="{{ url_for('property_detail', property_id=prop.id) }}" class="btn btn-outline">View</a>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>No properties match your selected filters.</p>
+            <a href="{{ url_for('index') }}" class="btn btn-primary">Show All Properties</a>
+        </div>
+        {% endif %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>Dubai Prime Estates &bull; RERA Registered Brokerage &bull; Prices in AED</p>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ property.title }} | Dubai Prime Estates</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="{{ url_for('index') }}" class="brand">
+                <span class="brand-mark">DPE</span>
+                <span>Dubai Prime Estates</span>
+            </a>
+            <a href="{{ url_for('index') }}" class="back-link">&larr; All Properties</a>
+        </div>
+    </header>
+
+    <main class="container detail-page">
+        <div class="detail-hero">
+            <img src="{{ url_for('static', filename=property.image) }}" alt="{{ property.title }}" class="detail-image">
+        </div>
+
+        <div class="detail-layout">
+            <section class="detail-main">
+                <span class="badge badge-inline">{{ property.property_type }}</span>
+                <h1>{{ property.title }}</h1>
+                <p class="location">{{ property.location }}</p>
+                <div class="detail-price">{{ property.price_formatted }}</div>
+
+                <div class="specs detail-specs">
+                    <span><strong>{{ property.bedrooms }}</strong> Bedrooms</span>
+                    <span><strong>{{ property.bathrooms }}</strong> Bathrooms</span>
+                    <span><strong>{{ "{:,}".format(property.area_sqft) }}</strong> sq.ft</span>
+                </div>
+
+                <h2>About This Residence</h2>
+                <p class="description">{{ property.description }}</p>
+
+                <h2>Key Features</h2>
+                <ul class="features-list">
+                    {% for feature in property.features %}
+                    <li>{{ feature }}</li>
+                    {% endfor %}
+                </ul>
+            </section>
+
+            <aside class="agent-card">
+                <div class="agent-card-header">
+                    <div class="agent-avatar agent-avatar-lg">{{ property.agent.name[0] }}</div>
+                    <div>
+                        <h3>{{ property.agent.name }}</h3>
+                        <p class="agent-title">{{ property.agent.title }}</p>
+                    </div>
+                </div>
+
+                <dl class="agent-details">
+                    <div>
+                        <dt>RERA BRN</dt>
+                        <dd>{{ property.agent.rera_brn }}</dd>
+                    </div>
+                    <div>
+                        <dt>Languages</dt>
+                        <dd>{{ property.agent.languages }}</dd>
+                    </div>
+                    <div>
+                        <dt>Phone</dt>
+                        <dd><a href="tel:{{ property.agent.phone | replace(' ', '') }}">{{ property.agent.phone }}</a></dd>
+                    </div>
+                    <div>
+                        <dt>Email</dt>
+                        <dd><a href="mailto:{{ property.agent.email }}">{{ property.agent.email }}</a></dd>
+                    </div>
+                </dl>
+
+                <a href="mailto:{{ property.agent.email }}?subject=Inquiry: {{ property.title }}" class="btn btn-primary btn-full">
+                    Contact Agent
+                </a>
+            </aside>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>Dubai Prime Estates &bull; RERA Registered Brokerage &bull; Prices in AED</p>
+        </div>
+    </footer>
+</body>
+</html>
