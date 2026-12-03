@@ -1,4 +1,5 @@
-name: Flask CI
+name: Flutter CI
+
 on:
   push:
     branches: ["main"]
@@ -16,38 +17,37 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
         with:
-          python-version: "3.12"
+          channel: "stable"
+          cache: true
 
       - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          pip install pytest
+        run: flutter pub get
 
-      - name: Check Python syntax
-        run: |
-          python -m py_compile app.py
+      - name: Check formatting and static analysis
+        run: flutter analyze
 
-      - name: Run unit tests
-        run: |
-          python -m pytest
+      - name: Run unit and widget tests
+        run: flutter test
 
-      - name: Verify Flask app starts
+      - name: Build Flutter web app
+        run: flutter build web --release
+
+      - name: Verify Flutter web build serves
         run: |
-          python app.py &
+          python3 -m http.server 8080 --directory build/web &
           APP_PID=$!
           trap "kill $APP_PID 2>/dev/null || true" EXIT
 
           for i in $(seq 1 15); do
-            if curl -fsS http://127.0.0.1:5000/ > /dev/null; then
-              echo "Flask app started successfully."
+            if curl -fsS http://127.0.0.1:8080/ > /dev/null; then
+              echo "Flutter web app served successfully."
               exit 0
             fi
             sleep 1
           done
 
-          echo "Flask app failed to start within 15 seconds."
+          echo "Flutter web app failed to respond within 15 seconds."
           exit 1
